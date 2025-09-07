@@ -1,14 +1,16 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Plus, Edit, Trash2, Upload, Download } from "lucide-react";
+import { Plus, Edit, Trash2, Upload, Download, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import AddBookModal from "@/components/add-book-modal";
+import AdminAuth from "@/components/admin-auth";
 import { booksApi } from "@/lib/api";
 import type { Book } from "@shared/schema";
 
 export default function Admin() {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [editingBook, setEditingBook] = useState<Book | null>(null);
   const { toast } = useToast();
@@ -59,12 +61,32 @@ export default function Admin() {
     setEditingBook(null);
   };
 
+  const handleLogout = () => {
+    setIsAuthenticated(false);
+    toast({
+      title: "Выход выполнен",
+      description: "Вы вышли из админ панели",
+    });
+  };
+
+  if (!isAuthenticated) {
+    return <AdminAuth onAuthenticated={() => setIsAuthenticated(true)} />;
+  }
+
   return (
     <div className="pb-20">
       {/* Header */}
       <header className="sticky top-0 z-50 bg-card border-b border-border px-4 py-3">
         <div className="flex items-center justify-between">
           <h1 className="text-xl font-semibold text-foreground">Админ панель</h1>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleLogout}
+            data-testid="button-logout"
+          >
+            <LogOut className="h-4 w-4" />
+          </Button>
         </div>
       </header>
 
