@@ -22,7 +22,7 @@ const upload = multer({
     }
   }),
   limits: {
-    fileSize: 5 * 1024 * 1024, // 5MB limit
+    fileSize: 20 * 1024 * 1024, // 20MB limit
   },
   fileFilter: (req, file, cb) => {
     if (file.mimetype.startsWith('image/')) {
@@ -87,50 +87,84 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Create a new book with optional cover upload
-  app.post('/api/books', upload.single('cover'), async (req, res) => {
-    try {
-      const bookData = JSON.parse(req.body.bookData || '{}');
-      const validatedData = insertBookSchema.parse(bookData);
-      
-      if (req.file) {
-        validatedData.coverUrl = `/uploads/${req.file.filename}`;
+  app.post('/api/books', (req, res) => {
+    upload.single('cover')(req, res, async (err) => {
+      if (err) {
+        console.error('Upload error:', err);
+        if (err.code === 'LIMIT_FILE_SIZE') {
+          return res.status(400).json({ 
+            message: 'Файл слишком большой. Максимальный размер: 20MB' 
+          });
+        }
+        if (err.message === 'Only image files are allowed') {
+          return res.status(400).json({ 
+            message: 'Разрешены только изображения' 
+          });
+        }
+        return res.status(500).json({ message: 'Ошибка загрузки файла' });
       }
-      
-      const book = await storage.createBook(validatedData);
-      res.status(201).json(book);
-    } catch (error) {
-      console.error('Error creating book:', error);
-      if (error instanceof Error && error.message.includes('validation')) {
-        res.status(400).json({ message: 'Invalid book data', error: error.message });
-      } else {
-        res.status(500).json({ message: 'Failed to create book' });
+
+      try {
+        const bookData = JSON.parse(req.body.bookData || '{}');
+        const validatedData = insertBookSchema.parse(bookData);
+        
+        if (req.file) {
+          validatedData.coverUrl = `/uploads/${req.file.filename}`;
+        }
+        
+        const book = await storage.createBook(validatedData);
+        res.status(201).json(book);
+      } catch (error) {
+        console.error('Error creating book:', error);
+        if (error instanceof Error && error.message.includes('validation')) {
+          res.status(400).json({ message: 'Неверные данные книги', error: error.message });
+        } else {
+          res.status(500).json({ message: 'Не удалось создать книгу' });
+        }
       }
-    }
+    });
   });
 
   // Update a book
-  app.put('/api/books/:id', upload.single('cover'), async (req, res) => {
-    try {
-      const { id } = req.params;
-      const bookData = JSON.parse(req.body.bookData || '{}');
-      
-      // Validate the update data (partial)
-      const validatedData = insertBookSchema.partial().parse(bookData);
-      
-      if (req.file) {
-        validatedData.coverUrl = `/uploads/${req.file.filename}`;
+  app.put('/api/books/:id', (req, res) => {
+    upload.single('cover')(req, res, async (err) => {
+      if (err) {
+        console.error('Upload error:', err);
+        if (err.code === 'LIMIT_FILE_SIZE') {
+          return res.status(400).json({ 
+            message: 'Файл слишком большой. Максимальный размер: 20MB' 
+          });
+        }
+        if (err.message === 'Only image files are allowed') {
+          return res.status(400).json({ 
+            message: 'Разрешены только изображения' 
+          });
+        }
+        return res.status(500).json({ message: 'Ошибка загрузки файла' });
       }
-      
-      const book = await storage.updateBook(id, validatedData);
-      res.json(book);
-    } catch (error) {
-      console.error('Error updating book:', error);
-      if (error instanceof Error && error.message.includes('validation')) {
-        res.status(400).json({ message: 'Invalid book data', error: error.message });
-      } else {
-        res.status(500).json({ message: 'Failed to update book' });
+
+      try {
+        const { id } = req.params;
+        const bookData = JSON.parse(req.body.bookData || '{}');
+        
+        // Validate the update data (partial)
+        const validatedData = insertBookSchema.partial().parse(bookData);
+        
+        if (req.file) {
+          validatedData.coverUrl = `/uploads/${req.file.filename}`;
+        }
+        
+        const book = await storage.updateBook(id, validatedData);
+        res.json(book);
+      } catch (error) {
+        console.error('Error updating book:', error);
+        if (error instanceof Error && error.message.includes('validation')) {
+          res.status(400).json({ message: 'Неверные данные книги', error: error.message });
+        } else {
+          res.status(500).json({ message: 'Не удалось обновить книгу' });
+        }
       }
-    }
+    });
   });
 
   // Delete a book
