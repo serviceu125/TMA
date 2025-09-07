@@ -151,7 +151,7 @@ export default function AddBookModal({ isOpen, onClose, editBook }: AddBookModal
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-[425px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
             {editBook ? "Редактировать книгу" : "Добавить книгу"}
