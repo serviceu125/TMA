@@ -251,7 +251,7 @@ export default function AddBookModal({ isOpen, onClose, editBook }: AddBookModal
               <label className="block text-sm font-medium text-foreground mb-2">
                 Обложка
               </label>
-              <div className="border-2 border-dashed border-border rounded-lg p-6 text-center hover:border-primary transition-colors cursor-pointer">
+              <div className="border-2 border-dashed border-border rounded-lg p-6 text-center hover:border-primary transition-colors cursor-pointer relative">
                 {coverPreview ? (
                   <div className="space-y-2">
                     <img
@@ -275,7 +275,7 @@ export default function AddBookModal({ isOpen, onClose, editBook }: AddBookModal
                   type="file"
                   accept="image/*"
                   onChange={handleFileChange}
-                  className="absolute inset-0 opacity-0 cursor-pointer"
+                  className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
                   data-testid="input-cover"
                 />
               </div>
